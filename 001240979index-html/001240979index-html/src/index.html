@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>My ArcGIS JS Web Map</title>
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+
+    <!-- ArcGIS JS CSS -->
+    <link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/light/main.css" />
+
+    <style>
+      html, body, #viewDiv {
+        padding: 0;
+        margin: 0;
+        height: 100%;
+        width: 100%;
+      }
+    </style>
+
+    <!-- ArcGIS JS -->
+    <script src="https://js.arcgis.com/4.29/"></script>
+  </head>
+  <body>
+    <div id="viewDiv"></div>
+    
+    <script>
+      require([
+        "esri/Map",
+        "esri/views/MapView",
+        "esri/layers/GraphicsLayer",
+        "esri/widgets/Sketch",
+        "esri/widgets/Home",
+        "esri/widgets/ScaleBar",
+        "esri/widgets/Search",
+        "esri/widgets/Measurement"
+      ], function (Map, MapView, GraphicsLayer, Sketch, Home, ScaleBar, Search, Measurement) {
+
+        // 1. Create the map
+        const map = new Map({
+          basemap: "streets-navigation-vector"
+        });
+
+        // 2. Create the view
+        const view = new MapView({
+          container: "viewDiv",
+          map: map,
+          center: [-79.64494, 43.58528], // example: Mississauga
+          zoom: 10
+        });
+
+        // 3. Graphics layer for Sketch
+        const graphicsLayer = new GraphicsLayer();
+        map.add(graphicsLayer);
+
+        // 4. Sketch widget
+        const sketch = new Sketch({
+          view: view,
+          layer: graphicsLayer
+        });
+        view.ui.add(sketch, "top-right");
+
+        // 5. Home widget
+        const homeWidget = new Home({
+          view: view
+        });
+        view.ui.add(homeWidget, "top-left");
+        
+        // 6. Scale Bar
+         var scaleBar = new ScaleBar({
+          view: view,
+          unit: "metric"
+        });
+        view.ui.add(scaleBar, {
+          position: "bottom-right"
+        });
+        
+        // 7. Search Bar
+         const searchWidget = new Search({
+    view: view, // Connect the search widget to the map view
+    // Optional: Configure multiple sources
+    sources: [{
+      locator: { // Use the default world geocoding service
+        url: "https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer",
+        apiKey: "AAPTxy8BH1VEsoebNVZXo8HurMbacGTylj2LTb8YfwUGut11OJkT5_vt3gEdOeGnHuRoscv6s8PuYRHHIz1MEotuw1bbQQzovnP67cmjTgvWBjjExlbdMxQ34N2Y-lKAPz9UYv7_h73P514oL3k0hmRfeXFLZYaoZsrIwv8hNK-n_mnbMvyULjkNYLmAuW0Bqpzde8wQw2uF7ki2qrBGee14RjQury8e4ncHFeFUcgmJG2T1i4MVPd62Wqe8EKNqOpITH18NWGrQDMc1LZqLImSAvw..AT1_jVld9K8G"
+      },
+      singleLineFieldName: "SingleLine",
+      name: "ArcGIS World Geocoding Service",
+      placeholder: "Search for an address or place",
+      suggestionsEnabled: true
+    }]
+  });
+  view.ui.add(searchWidget, {
+    position: "top-left"
+  });
+        
+        // 8. Measurement tool
+        const measurement = new Measurement({
+                view: view,
+                activeTool: "distance"
+            });
+            view.ui.add(measurement, "top-right");
+ });
+    </script>
+  </body>
+</html>
